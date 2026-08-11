@@ -1,5 +1,69 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { STATUS } from '../utils/constants'
+import Avatar from './Avatar'
+
+function AssigneeField({ members, value, onChange }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const wrapperRef = useRef(null)
+
+  const selected = members.find((m) => m.id === value)
+  const filtered = members.filter((m) =>
+    m.name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+        setOpen(false)
+        setQuery('')
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  return (
+    <div ref={wrapperRef} className="relative">
+      <input
+        type="text"
+        value={open ? query : selected?.name || ''}
+        onChange={(e) => setQuery(e.target.value)}
+        onFocus={() => {
+          setOpen(true)
+          setQuery('')
+        }}
+        placeholder="Search people…"
+        className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent"
+      />
+      {open && (
+        <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-lg">
+          {filtered.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-muted">No matches.</p>
+          ) : (
+            filtered.map((m) => (
+              <button
+                type="button"
+                key={m.id}
+                onClick={() => {
+                  onChange(m.id)
+                  setOpen(false)
+                  setQuery('')
+                }}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface ${
+                  m.id === value ? 'bg-accent-light text-accent-dark' : ''
+                }`}
+              >
+                <Avatar name={m.name} size="sm" />
+                {m.name}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function TaskModal({ task, members, onClose, onSave }) {
   const [form, setForm] = useState(
@@ -55,17 +119,11 @@ export default function TaskModal({ task, members, onClose, onSave }) {
 
           <div>
             <label className="mb-1 block text-sm font-medium text-muted">Assigned To</label>
-            <select
+            <AssigneeField
+              members={members}
               value={form.assignedTo}
-              onChange={(e) => update('assignedTo', e.target.value)}
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent"
-            >
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
+              onChange={(id) => update('assignedTo', id)}
+            />
           </div>
 
           <div>

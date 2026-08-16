@@ -30,6 +30,16 @@ function Shell({ children }) {
   )
 }
 
+// Team leads land on their own task list instead of the Dashboard — the
+// Dashboard's cross-team view was confusing as a first screen for them.
+// Everyone else (admins, members) still lands on the Dashboard. The
+// Dashboard remains one click away in the sidebar for team leads too.
+function HomeRoute() {
+  const { user } = useAuth()
+  if (user?.role === ROLES.TEAM_LEAD) return <Navigate to="/my-tasks" replace />
+  return <Dashboard />
+}
+
 export default function App() {
   return (
     <Routes>
@@ -39,7 +49,7 @@ export default function App() {
         element={
           <RequireAuth>
             <Shell>
-              <Dashboard />
+              <HomeRoute />
             </Shell>
           </RequireAuth>
         }

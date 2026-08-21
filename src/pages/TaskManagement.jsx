@@ -3,9 +3,11 @@ import TopBar from '../components/TopBar'
 import TaskTable from '../components/TaskTable'
 import TaskModal from '../components/TaskModal'
 import { api } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
 import { deriveStatus } from '../utils/constants'
 
 export default function TaskManagement() {
+  const { user } = useAuth()
   const [tasks, setTasks] = useState([])
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -64,7 +66,9 @@ export default function TaskManagement() {
     if (form.id) {
       await api.updateTask(form)
     } else {
-      await api.addTask(form)
+      // assignedBy is only set at creation — it records who originally
+      // assigned the task, not who most recently edited it.
+      await api.addTask({ ...form, assignedBy: user.email })
     }
     setModalTask(null)
     await refresh()
@@ -76,6 +80,16 @@ export default function TaskManagement() {
     try {
       await api.removeTask(task.id)
       await refresh()
+    } catch (err) {
+      setError2(err.message)
+    }
+  }
+
+  async function handlePing(task) {
+    setError2('')
+    try {
+      await api.pingTask(task.id)
+      alert(`Reminder sent to ${task.assignedToName}.`)
     } catch (err) {
       setError2(err.message)
     }
@@ -141,6 +155,7 @@ export default function TaskManagement() {
             canManage
             onEdit={(task) => setModalTask(task)}
             onDelete={handleDelete}
+            onPing={handlePing}
           />
         )}
       </div>

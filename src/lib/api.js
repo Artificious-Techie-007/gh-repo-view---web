@@ -33,4 +33,5 @@ export const api = {
   addTask: (task) => call('addTask', { task }),
   updateTask: (task) => call('updateTask', { task }),
   removeTask: (id) => call('removeTask', { id }),
+  pingTask: (id) => call('pingTask', { taskId: id }),
 }

@@ -9,7 +9,7 @@ import { deriveStatus } from '../utils/constants'
  * enough (no edit/delete) that sharing one component would mean
  * threading permission checks through every cell.
  */
-export default function TaskTable({ tasks, onEdit, onDelete, canManage }) {
+export default function TaskTable({ tasks, onEdit, onDelete, onPing, canManage }) {
   if (tasks.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted">
@@ -20,7 +20,7 @@ export default function TaskTable({ tasks, onEdit, onDelete, canManage }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
-      <table className="w-full min-w-[760px] text-left text-sm">
+      <table className="w-full min-w-[820px] text-left text-sm">
         <thead className="border-b border-border bg-surface text-xs uppercase tracking-wide text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Task Name</th>
@@ -59,7 +59,16 @@ export default function TaskTable({ tasks, onEdit, onDelete, canManage }) {
                   </div>
                 </td>
                 {canManage && (
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {status !== 'Completed' && (
+                      <button
+                        onClick={() => onPing(task)}
+                        className="mr-3 text-xs font-medium text-muted hover:underline"
+                        title="Send the assignee a reminder email"
+                      >
+                        Remind
+                      </button>
+                    )}
                     <button
                       onClick={() => onEdit(task)}
                       className="mr-3 text-xs font-medium text-accent hover:underline"
